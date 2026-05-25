@@ -8,7 +8,7 @@ use std::marker::PhantomData;
 
 /// Borrowed handle to an open PAPPL device.
 ///
-/// Obtained from raster callbacks or via [`Printer::open_device`].
+/// Obtained from raster callbacks or via [`crate::Printer::open_device`].
 /// The `'a` lifetime ties it to the enclosing callback scope.
 #[repr(transparent)]
 pub struct DeviceHandle<'a> {

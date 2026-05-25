@@ -14,12 +14,11 @@ use bitflags::bitflags;
 use pappl_sys::*;
 
 bitflags! {
-    /// Printer state reason flags (pappl_preason_t).
-    ///
-    /// Describes why a printer is in its current state (offline, cover open, etc.).
+    /// `printer-state-reasons` flags. Use `PrinterReason::empty()` for
+    /// "no reasons set"; do NOT define a `NONE = 0` constant — bitflags
+    /// `.contains(zero)` is always `true`, making it a footgun.
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
     pub struct PrinterReason: pappl_preason_t {
-        const NONE = 0x0000;
         const OTHER = 0x0001;
         const COVER_OPEN = 0x0002;
         const INPUT_TRAY_MISSING = 0x0004;
@@ -37,7 +36,10 @@ bitflags! {
         const TONER_LOW = 0x4000;
         const DOOR_OPEN = 0x8000;
         const IDENTIFY_PRINTER_REQUESTED = 0x10000;
-        const DEVICE_STATUS = 0xF01F;
+        /// Mask covering all flags that originate from device-level status
+        /// (everything except `IDENTIFY_PRINTER_REQUESTED`). Matches PAPPL's
+        /// `PAPPL_PREASON_DEVICE_STATUS`.
+        const DEVICE_STATUS = 0xEFFF;
     }
 }
 
@@ -54,12 +56,9 @@ impl From<pappl_preason_t> for PrinterReason {
 }
 
 bitflags! {
-    /// Job state reason flags (pappl_jreason_t).
-    ///
-    /// Describes why a job is in its current state (queued, printing, completed, etc.).
+    /// `job-state-reasons` flags.
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
     pub struct JobReason: pappl_jreason_t {
-        const NONE = 0x0000_0000;
         const ABORTED_BY_SYSTEM = 0x0000_0001;
         const COMPRESSION_ERROR = 0x0000_0002;
         const DOCUMENT_FORMAT_ERROR = 0x0000_0004;
@@ -102,12 +101,9 @@ impl From<pappl_jreason_t> for JobReason {
 }
 
 bitflags! {
-    /// System options flags (pappl_soptions_t).
-    ///
-    /// Describes which system features are enabled.
+    /// `pappl_soptions_t` — system feature opt-ins (web UI panels, transports, etc.).
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
     pub struct SystemOptions: pappl_soptions_t {
-        const NONE = 0x0000;
         const DNSSD_HOST = 0x0001;
         const MULTI_QUEUE = 0x0002;
         const RAW_SOCKET = 0x0004;
@@ -135,9 +131,7 @@ impl From<pappl_soptions_t> for SystemOptions {
 }
 
 bitflags! {
-    /// Device type flags (pappl_devtype_t).
-    ///
-    /// Describes what type of device connection is used.
+    /// `pappl_devtype_t` — transport class for a device URI.
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
     pub struct DeviceType: pappl_devtype_t {
         const FILE = 0x01;
@@ -166,9 +160,7 @@ impl From<pappl_devtype_t> for DeviceType {
     }
 }
 
-/// Log level enum (pappl_loglevel_t).
-///
-/// Represents the severity level for log messages.
+/// `pappl_loglevel_t` — severity for `papplLog`-family calls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 #[repr(i32)]
 pub enum LogLevel {

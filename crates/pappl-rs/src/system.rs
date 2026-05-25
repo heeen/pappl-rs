@@ -66,10 +66,6 @@ impl<'a> System<'a> {
     }
 }
 
-// ---------------------------------------------------------------------------
-// SystemBuilder
-// ---------------------------------------------------------------------------
-
 /// Chainable builder that creates and configures a PAPPL system.
 ///
 /// Collects constructor arguments and post-creation property setters,
@@ -125,7 +121,7 @@ impl<'a> SystemBuilder<'a> {
         Self {
             name,
             port: 0,
-            options: SystemOptions::NONE,
+            options: SystemOptions::empty(),
             log_level: LogLevel::Info,
             log_file: c"-",
             auth_service: None,
@@ -254,17 +250,12 @@ impl<'a> SystemBuilder<'a> {
             return None;
         }
 
-        // TCP listeners
         if self.listeners {
             unsafe { papplSystemAddListeners(system, std::ptr::null()) };
         }
-
-        // Footer
         if let Some(html) = self.footer_html {
             unsafe { papplSystemSetFooterHTML(system, html.as_ptr()) };
         }
-
-        // Version
         if let Some(vi) = self.version {
             let mut ver: pappl_version_t = Default::default();
             crate::util::copy_to_c_buf(&mut ver.name, &vi.name);
@@ -272,16 +263,14 @@ impl<'a> SystemBuilder<'a> {
             ver.version = vi.version;
             unsafe { papplSystemSetVersions(system, 1, &mut ver) };
         }
-
-        // Device schemes
         for install_fn in &self.scheme_installers {
             install_fn(system);
         }
-
-        // Printer drivers
         if let Some(mut reg) = self.drivers {
             let num = reg.drivers.len() as i32;
             let ptr = reg.drivers.as_mut_ptr();
+            // PAPPL stores the pointer directly; leak the Vec so the memory
+            // lives for the system's lifetime.
             std::mem::forget(reg.drivers);
             unsafe {
                 papplSystemSetPrinterDrivers(
@@ -289,19 +278,15 @@ impl<'a> SystemBuilder<'a> {
                     num,
                     ptr,
                     reg.autoadd_cb,
-                    None, // create_cb
+                    None,
                     reg.driver_cb,
                     std::ptr::null_mut(),
                 );
             }
         }
-
-        // Save callback
         if let Some(cb) = self.save_cb {
             unsafe { papplSystemSetSaveCallback(system, cb, std::ptr::null_mut()) };
         }
-
-        // State file: load existing state
         if let Some(path) = self.state_file {
             unsafe { papplSystemLoadState(system, path.as_ptr()) };
         }

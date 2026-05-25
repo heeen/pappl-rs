@@ -86,15 +86,10 @@ impl<'a> Job<'a> {
         unsafe { papplLogJob(self.raw, level.into(), cmsg.as_ptr()) };
     }
 
-    // -- Per-job typed data management ----------------------------------
-    //
-    // PAPPL stores a single `void*` per job via papplJobSetData/GetData.
-    // These methods provide typed access, boxing the value on `set` and
-    // reclaiming it on `take`.
-
-    /// Store per-job data. The value is boxed and stored via
-    /// `papplJobSetData`. Any previous data is **leaked** — call
-    /// `take_data::<T>()` first if you need to reclaim it.
+    /// Store per-job data. PAPPL keeps a single `void*` per job; this
+    /// boxes `val` and hands the pointer to `papplJobSetData`. Any
+    /// previously-stored value is **leaked** — call `take_data::<T>()`
+    /// first if you need to reclaim it.
     ///
     /// # Safety
     /// Must not be called while another reference (from `data` /
@@ -158,32 +153,14 @@ impl<'a> Job<'a> {
         Some(*Box::from_raw(ptr))
     }
 
-    /// Clear the per-job data slot without reclaiming (leaks the value).
-    /// Use `take_data` instead if you need proper cleanup.
-    ///
-    /// # Safety
-    /// Must not be called while a reference from `data`/`data_mut` is live.
-    pub unsafe fn clear_data(&self) {
-        if !self.raw.is_null() {
-            papplJobSetData(self.raw, std::ptr::null_mut());
-        }
-    }
-
-    /// Convenience for the canonical "job failed at device" surface:
-    ///   - clear `error` and `canceled-at-device` reasons on the
-    ///     job (in case they were stale)
-    ///   - set `JOB_CANCELED_AT_DEVICE | ERRORS_DETECTED`
-    ///   - apply `add` to the parent printer's state-reasons
-    ///   - set `job-state-message` to `msg`
-    ///   - log the message at ERROR level
-    ///
-    /// Replaces the hand-rolled `report_job_failure` helper that lived
-    /// in `supvan-app::raster`.
+    /// Canonical "job failed at the device" surface: set the printer's
+    /// state-reasons, mark the job `JOB_CANCELED_AT_DEVICE |
+    /// ERRORS_DETECTED`, set `job-state-message`, and log at `Error`.
     pub fn fail(&self, printer_reasons: crate::PrinterReason, msg: &str) {
         self.printer().set_reasons(printer_reasons, crate::PrinterReason::empty());
         self.set_reasons(
             JobReason::JOB_CANCELED_AT_DEVICE | JobReason::ERRORS_DETECTED,
-            JobReason::NONE,
+            JobReason::empty(),
         );
         self.set_message(msg);
         self.log(LogLevel::Error, msg);

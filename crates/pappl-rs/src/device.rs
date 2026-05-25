@@ -18,7 +18,6 @@
 //! BT scheme overrides this to return the connection to a cache.
 
 use std::ffi::{c_char, c_void, CStr, CString};
-use std::marker::PhantomData;
 
 use pappl_sys::{
     papplDeviceAddScheme, papplDeviceGetData, papplDeviceSetData, pappl_device_cb_t,
@@ -80,11 +79,8 @@ pub trait DeviceScheme: 'static {
     fn status(payload: &Self::Payload) -> PrinterReason;
 }
 
-// --- Generic thunks ----------------------------------------------------------
-//
-// Each thunk is parameterised on `S: DeviceScheme` and converts between
-// PAPPL's C ABI and the trait's safe Rust signature. They're all
-// `#[doc(hidden)]` because callers should only see them via
+// Each thunk converts between PAPPL's C ABI and the trait's safe Rust
+// signature. They're `#[doc(hidden)]` because callers see them only via
 // `System::register_scheme`.
 
 #[doc(hidden)]
@@ -202,8 +198,3 @@ pub unsafe fn install<S: DeviceScheme>(_system: *mut pappl_sys::pappl_system_t) 
     );
 }
 
-// `PhantomData` placeholder so this file's `S` generic doesn't trip
-// `dead_code` if nobody implements `DeviceScheme` yet at compile time.
-#[doc(hidden)]
-#[allow(dead_code)]
-struct _Touch<S: DeviceScheme>(PhantomData<S>);

@@ -76,8 +76,6 @@ macro_rules! pappl_builder {
         }
     };
 
-    // --- per-kind apply arms ---
-
     (@apply_field scalar, $target:ident, $field:ident, $val:expr) => {
         if let Some(v) = $val {
             $target.$field = v as _;

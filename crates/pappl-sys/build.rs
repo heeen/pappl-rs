@@ -2,13 +2,9 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
-    // Probe libpappl and libcups for include paths and link flags.
-    //
-    // Floor at PAPPL 1.0 so the failure is a clear pkg-config error rather
-    // than a cryptic "undefined symbol" later. Anything ≥1.0 builds; the
-    // 1.4+ paths (e.g. papplSystemCreatePrinters auto-add) are guarded by
-    // wrappers in `lib.rs`, so older PAPPL still works with a degraded
-    // discovery path.
+    // PAPPL ≥1.0 floor: a clear pkg-config failure beats a cryptic
+    // "undefined symbol" later. 1.4+ APIs (e.g. papplSystemCreatePrinters)
+    // are guarded by wrappers in lib.rs, so older PAPPL still links.
     let pappl = pkg_config::Config::new()
         .atleast_version("1.0")
         .probe("pappl")
@@ -17,27 +13,24 @@ fn main() {
 
     let mut builder = bindgen::Builder::default()
         .header("wrapper.h")
-        // Types
         .allowlist_type("pappl_.*")
         .allowlist_type("cups_option_t")
         .allowlist_type("cups_page_header2_t")
         .allowlist_type("ipp_t")
         .allowlist_type("ipp_orient_t")
         .allowlist_type("ipp_quality_t")
-        // Functions
         .allowlist_function("pappl.*")
-        // Vars / constants
         .allowlist_var("PAPPL_.*")
         .allowlist_var("IPP_ORIENT_.*")
         .allowlist_var("IPP_QUALITY_.*")
-        // Keep PAPPL internals opaque
+        // Keep PAPPL's private `_pappl_*_s` structs opaque so we don't pull
+        // half the C internals into the generated bindings.
         .opaque_type("_pappl_.*_s")
-        // Large structs need Default
         .derive_default(true)
-        // Don't emit doc comments from C headers
+        // Suppress C-header doc comments; they're noise in rustdoc and
+        // sometimes don't parse cleanly.
         .generate_comments(false);
 
-    // Add include paths from pkg-config
     for path in pappl.include_paths.iter().chain(cups.include_paths.iter()) {
         builder = builder.clang_arg(format!("-I{}", path.display()));
     }
@@ -49,12 +42,8 @@ fn main() {
         .write_to_file(out_path.join("bindings.rs"))
         .expect("failed to write bindings");
 
-    // Emit cfg flags based on PAPPL version for optional API usage.
-    // papplSystemCreatePrinters was added in PAPPL 1.4.
-    //
-    // Note: `cargo:rustc-cfg` applies only to *this* crate. Dependent
-    // crates can't read it; they must call the wrapper exposed in
-    // `lib.rs` (e.g. `try_system_create_printers`).
+    // `cargo:rustc-cfg` applies only to this crate; dependents can't see it.
+    // They call the `try_system_create_printers` wrapper in lib.rs instead.
     println!("cargo:rustc-check-cfg=cfg(pappl_1_4)");
     {
         let parts: Vec<u32> = pappl
