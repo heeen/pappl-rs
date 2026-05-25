@@ -2,6 +2,15 @@
 name = "pappl-sys"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Raw bindgen FFI bindings for PAPPL, the Printer Application Programming Library"
+readme = "README.md"
+keywords = ["pappl", "cups", "printer", "ipp", "ffi"]
+categories = ["api-bindings", "external-ffi-bindings"]
 links = "pappl"
 
 [build-dependencies]

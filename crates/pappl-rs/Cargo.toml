@@ -1,12 +1,19 @@
 [package]
 name = "pappl-rs"
-description = "Safe, idiomatic Rust bindings for PAPPL (the Printer Application Programming Library)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+description = "Safe, idiomatic Rust bindings for PAPPL, the Printer Application Programming Library"
+readme = "README.md"
+keywords = ["pappl", "cups", "printer", "ipp", "driver"]
+categories = ["api-bindings", "hardware-support"]
 
 [dependencies]
-pappl-sys = { path = "../pappl-sys" }
+pappl-sys = { path = "../pappl-sys", version = "0.1" }
 bitflags = { workspace = true }
 log = { workspace = true }
 thiserror = { workspace = true }
