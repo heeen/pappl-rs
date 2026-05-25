@@ -1,3 +1,10 @@
+// `bitflags!` expands to an `impl` block of associated consts in a
+// separate token tree where attributes attached to the struct don't
+// propagate. The individual flag constants here have self-descriptive
+// names (`COVER_OPEN`, `MEDIA_JAM`, …) and need no per-const doc, so
+// allow at module scope rather than walking 60+ consts.
+#![allow(missing_docs)]
+
 //! Typed wrappers for PAPPL's integer flag enums.
 //!
 //! The `pappl-sys` bindings expose these as plain integer constants

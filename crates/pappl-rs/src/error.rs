@@ -1,3 +1,5 @@
+//! Crate-wide error type and `Result` alias.
+
 use thiserror::Error;
 
 /// Errors that can arise calling into PAPPL.
@@ -26,4 +28,5 @@ pub enum Error {
     Other(String),
 }
 
+/// Shorthand for `Result<T, Error>`.
 pub type Result<T> = std::result::Result<T, Error>;

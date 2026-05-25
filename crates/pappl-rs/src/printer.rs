@@ -37,6 +37,8 @@ impl<'a> Printer<'a> {
         self.raw.is_null()
     }
 
+    /// The wrapped raw pointer, for callers that still need to drop down to
+    /// `pappl-sys` directly.
     pub fn as_raw(&self) -> *mut pappl_printer_t {
         self.raw
     }

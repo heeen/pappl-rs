@@ -1,3 +1,5 @@
+#![deny(missing_docs)]
+
 //! Safe, idiomatic Rust bindings for PAPPL — Michael Sweet's Printer
 //! Application Programming Library.
 //!
@@ -40,13 +42,15 @@ pub use job::Job;
 pub use printer::Printer;
 pub use system::{System, SystemBuilder};
 
-/// Re-export of `pappl-sys` for callers that still need raw access during
-/// migration. Once the wrapper is feature-complete, dependents should
-/// stop using this and depend only on `pappl-rs`.
+/// Re-export of `pappl-sys` for callers that still need raw FFI access.
+/// The wrapper does not yet cover every PAPPL surface (notably raster
+/// callbacks); reach through `sys::*` for the rest.
 pub mod sys {
     pub use pappl_sys::*;
 }
 
+/// The most-commonly-used types — pull them into scope with
+/// `use pappl_rs::prelude::*;`.
 pub mod prelude {
     pub use crate::device::DeviceScheme;
     pub use crate::{Error, Job, JobReason, LogLevel, Printer, PrinterReason, Result, System};

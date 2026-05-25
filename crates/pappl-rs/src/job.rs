@@ -35,10 +35,13 @@ impl<'a> Job<'a> {
         }
     }
 
+    /// True if the underlying pointer is null (e.g. a callback handed us nothing).
     pub fn is_null(&self) -> bool {
         self.raw.is_null()
     }
 
+    /// The wrapped raw pointer, for callers that still need to drop down to
+    /// `pappl-sys` directly.
     pub fn as_raw(&self) -> *mut pappl_job_t {
         self.raw
     }

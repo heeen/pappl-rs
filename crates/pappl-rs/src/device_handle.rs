@@ -28,6 +28,8 @@ impl<'a> DeviceHandle<'a> {
         }
     }
 
+    /// The wrapped raw pointer, for callers that still need to drop down to
+    /// `pappl-sys` directly.
     pub fn as_raw(&self) -> *mut pappl_device_t {
         self.raw
     }

@@ -45,6 +45,7 @@ macro_rules! pappl_builder {
         }
 
         impl<'a> $Builder<'a> {
+            /// Start a new builder with all fields unset.
             pub fn new() -> Self {
                 Self {
                     $( $field: None, )*
@@ -55,6 +56,7 @@ macro_rules! pappl_builder {
 
             $(
                 $(#[$fmeta])*
+                #[allow(missing_docs)]
                 pub fn $field(mut self, v: $rust_ty) -> Self {
                     self.$field = Some(v);
                     self

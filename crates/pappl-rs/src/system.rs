@@ -136,36 +136,43 @@ impl<'a> SystemBuilder<'a> {
         }
     }
 
+    /// TCP port for the IPP / web listener. `0` means PAPPL picks one.
     pub fn port(mut self, port: u16) -> Self {
         self.port = port as c_int;
         self
     }
 
+    /// System feature opt-ins (web UI panels, transports, etc.).
     pub fn options(mut self, opts: SystemOptions) -> Self {
         self.options = opts;
         self
     }
 
+    /// Minimum severity for `papplLog`-family calls.
     pub fn log_level(mut self, level: LogLevel) -> Self {
         self.log_level = level;
         self
     }
 
+    /// Log file path. Use `c"-"` for stderr (the default).
     pub fn log_file(mut self, file: &'a CStr) -> Self {
         self.log_file = file;
         self
     }
 
+    /// PAM service name for the web UI. `None` means no authentication.
     pub fn auth_service(mut self, svc: &'a CStr) -> Self {
         self.auth_service = Some(svc);
         self
     }
 
+    /// Require HTTPS for the web UI / IPP endpoint.
     pub fn tls_only(mut self, tls: bool) -> Self {
         self.tls_only = tls;
         self
     }
 
+    /// HTML appended to the bottom of every web-UI page.
     pub fn footer_html(mut self, html: &'a CStr) -> Self {
         self.footer_html = Some(html);
         self
